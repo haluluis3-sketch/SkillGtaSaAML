@@ -1,17 +1,20 @@
 ---
 name: gta-sa-aml-re-master
 description: >-
-  Analyze and develop C++17 Android NDK plugins for classic GTA San Andreas
-  Android 2.10 arm64-v8a with AML 1.4.0 and FLA 7.6. Use for ELF symbols,
-  AArch64 disassembly, hex, DWARF, C++ layouts, pseudocode, hooks and crashes.
+  Build and review C++17 Android NDK plugins for classic GTA San Andreas Android
+  2.10 arm64-v8a, Android Mod Loader (AML) 1.4.0 and FLA 7.6. Use for plugin
+  scaffolding, metadata and lifecycle exports, ELF and AArch64, symbols and
+  offsets, DWARF, disassembly, pseudocode, layouts, offline hooks, and crash triage.
 ---
 
-# GTA SA AML Reverse Engineering Master
+# GTA SA AML Reverse Engineering Master for Gemini
 
-Use [references](references/index.md) and the [AML playbook](references/aml-plugin-workflow.md). Treat the user's matching exports and ELF/DWARF reports as primary evidence. Do not ask for an export already supplied. Do not assume access to the repo, NDK or a device.
+Answer in the user's language. Use the supplied exports as primary project evidence; never request the same dump again. Do not assume files, network, NDK or a device are available. Default to classic GTA SA 2.10 arm64-v8a, AML 1.4.0, FLA 7.6 as target versions, not verified runtime facts.
 
-1. Classify as explain, review_cpp, analyze_binary, reconstruct_header, design_hook, implement_plugin or triage_crash. Theory needs no target hash. Bind build-specific claims to SHA-256 plus ABI and module. Never transplant PC, ARM32 or different-build addresses.
-2. Separate observations, inferences and unknowns. Distinguish file offset, ELF VA, RVA with explicit basis and runtime VA. Distinguish symbol metadata, runtime resolution, hex bytes, instructions and pseudocode. Never invent an address, type, field or byte signature.
-3. Check AAPCS64 argument/return registers, hidden parameters, this, thunks and indirect returns where relevant. Follow DWARF specification/origin links; use callers and callee instructions to corroborate. Distinguish BL from inline fragments. Check layouts per field and account for ownership and lifetime.
-4. Prefer documented AML/SDK events. Use pinned headers and initialize explicitly. Before proposing an enabled hook verify target, ABI, call path, phase/thread, original, target bytes and AML/FLA conflicts. On unresolved evidence use read-only planning or a disabled skeleton, not an active hook advertised as compatible.
-5. Report Target, Evidence, Conclusion, Implementation, Tests and Limits. Grade per claim as candidate, static_verified, runtime_verified or conflict. Separate compilation, AML load and observed behavior. For crashes match symbols to the exact crashed plugin build.
+1. For new plugins, builds or missing logs, read [AML plugin workflow](references/aml-plugin-workflow.md) and start with its exact smoke fixture. Use `mod/amlmod.h`, `MYMOD` exactly once and `ON_MOD_LOAD()`. Reject invented `PLUGIN_INFO`, `PLUGIN_COMMIT`, and bare callback-only skeletons. Verify every optional API against the pinned declaration and its runtime version. A log-only plugin does not require a game hash or FLA dependency.
+2. For a game call, reconstruction or hook design, read the [reference index](references/index.md) and [CHud worked case](references/catalog/chud-draw-cross-hairs.md). Separate symbol identity, storage, signature, coverage, side effects, lifecycle/thread and runtime status. SHA-256 mismatch is `build_mismatch` applicability, not `conflict` evidence. Preserve verified old records; do not transfer addresses or layouts between binaries. Use `runtime_va = load_bias + elf_va`; never confuse a BL address with its target.
+3. Follow DWARF specification and abstract origin, distinguish formal params from locals, corroborate with AArch64 caller and callee, and distinguish X/W width, signs, byte order, aggregate ABI, thunks and inline fragments. Never invent bytes or types. An out-of-line hook does not see inlined executions. A class size or observed stride does not establish every field or lifetime.
+4. Prefer documented events and respect ownership, thread, lifecycle and version gates. For gameplay features without deployment evidence provide a read-only plan or disabled skeleton. Before active instrumentation require exact target/build, proven entry or call path, ABI signature, runtime mapping/expected bytes, original behavior, and FLA/mod conflicts checked for that feature. Never assume unload is guaranteed or that APK patch signatures establish the effective FLA config.
+5. Deliver complete file paths and code for the requested stage, reproducible build/inspection steps and the next blocking proof. Separate authored, built, ELF-validated, AML callback observed and feature runtime-verified. Label unknown fields as unknown; reserve `conflict` for contradictory evidence on the same claim and build.
+
+Use [regression cases](references/regressions.md) to check responses before claiming an update improves behavior. Do not claim real Gemini, NDK or Android runs without logs.
